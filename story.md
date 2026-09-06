@@ -279,7 +279,6 @@ game.story.callbacks.afterLoad.push(() => {
         } else {
             removeHeadmate.remove() // First headmate must always exist
         }
-        
 
         isFirst = false
         controlsArea.appendChild(copy)
@@ -292,25 +291,43 @@ game.story.callbacks.afterLoad.push(() => {
 <button id="doneButton" style="margin-top: 3rem;" data-fork="intro" disabled>Enter a name first</button>
 
 @Intro
+# Way back...
+```js
+c.tutorialPool = game.story.forks.filter(fork => api.getTags(fork).includes('tutorialPool'))
+```
+
 The first memory of your aunt is a haze of brightly-colored events in an uncertain sea.
 
 You met her when you were young, maybe seven. She was a stranger standing next to another lady at a booth outside of a mall. You can't remember the sign, the place, or really most things except the clouds, and who. It looked like it was going to rain, but it never did. There was a smell associated, a light sort of herb like diluted ginger. Your mom told you to go on ahead, talk to them and get to know your aunt.
 
-Her and the lady nearby stood by a booth there, with all kinds of trinkets (you want to say they were stickers, pins and badges, but every time you think about it, it feels more like you're making it up than remembering it).
+Her and the lady nearby stood by a booth there, with all kinds of trinkets (you want to say they were stickers, figurines and beadwork, but every time you think about it, it feels more like you're making it up than remembering it).
 
 “It's nice to meet you, dear” she intoned. Her hair was brown like her scarf, a colorful weave of muted greens and ruddy tones. “My name is Maria. What's yours?”
 
 <button data-fork="IntroName">
 
 ```js
+// In very early age, it's rare to have a definitive understanding of separate headmates.
+// If the player has headmates, this is reflected by picking the first one but expressing subtle doubt.
 return game.player.system.headmates.length > 1
-    ? "“%I'm um, more than one.”"
+    ? "“%I think I'm " + getName(game.player.system.headmates[0]) + ".”"
     : "“%I'm %(name, name).”"
 ```
 
 </button>
 
-@IntroName
-"Well, it's nice to meet you, %(name, and name)," Maria said. She offered you a decoration from the table to hold, an ornament of something orange.
+@TutorialOrnament
+@@tags tutorialpool
+"Well, it's nice to meet you, %(name, and name)," Maria said.
+
+`pick('She offered you a decoration from the table to hold, ', 'She handed you something to take, ', 'she held out a small ceramic thing, ')`
+`pick('an ornament of something ' + pick('purple', 'bright', 'smooth'), 'a plain figure', 'and you instinctively reached for it.')`
+
+<button data-fork="tutorialOrnament" onclick="c.temp = 1">It felt warm.</button> <!-- Empathy -->
+<button data-fork="tutorialOrnament" onclick="c.temp = 2">It resembled a person.</button> <!-- Extroversion -->
+<button data-fork="tutorialOrnament" onclick="c.temp = 3">It smelled nice.</button> <!-- Comfort -->
+<button data-fork="tutorialOrnament" onclick="c.temp = 4">%I wish %I remembered it.</button> <!-- Clarity -->
+
+@intro
 
 [Restart.](@Intro)

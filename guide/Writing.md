@@ -68,6 +68,8 @@ That's the basics!
 
 `@@ trigger name1, name2, ...` Informs that the fork contains or may lead to [triggers](#coziness-and-triggers) (see link for names).
 
+`@@ tags one, two, three, ...` Applies arbitrary tags to the fork which can be used with programming.
+
 ### All link descriptors
 
 `social number` costs this much social energy to do.

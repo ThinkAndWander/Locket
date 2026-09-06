@@ -35,7 +35,7 @@ export function init(): void {
             fork: {
                 name: '',
                 descriptors: [],
-                contentRaw: ''
+                content: ''
             },
             links: [],
             forks: [],

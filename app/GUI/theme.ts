@@ -348,6 +348,44 @@ export const themes: allThemes = {
                 background: transparent !important;
             }`
         ]
+    },
+    volcanic: {
+        name: "Volcanic",
+        base: themeBase.Dark,
+        control: "rgb(149, 106, 71)",
+        controlFocus: "rgb(191, 164, 97)",
+        controlText: "white",
+        focusBorder: "rgb(255, 208, 183)",
+        column: "rgb(111, 37, 37)",
+        header: "rgb(88, 9, 9)",
+        page: "rgb(46, 20, 20)",
+        pageHighlight: "rgb(90, 38, 38)",
+        text: "rgb(255, 212, 212)"
+    },
+    nature: {
+        name: "Nature",
+        base: themeBase.Dark,
+        control: "rgb(92, 149, 71)",
+        controlFocus: "rgb(108, 191, 97)",
+        controlText: "white",
+        focusBorder: "rgb(183, 196, 255)",
+        column: "rgb(99, 137, 130)",
+        header: "rgb(61, 93, 86)",
+        page: "rgb(79, 97, 94)",
+        pageHighlight: "rgb(77, 106, 118)",
+        text: "rgb(255, 255, 212)",
+        themeCSS: [
+            `#mainColumn,
+             #preferences {
+                border-width: 1px;
+                border-color: rgb(255, 255, 212);
+                border-style: none solid;
+            }`,
+            `#mainColumn button,
+             #preferences button {
+                outline: 2px solid rgb(255, 255, 212);
+            }`
+        ]
     }
 }
 
@@ -672,6 +710,13 @@ export function applyTheme(givenTheme?: theme): void {
     }
     document.adoptedStyleSheets.push(_userCSSStyles);
 }
+
+/** Part of script authoring API. Returns the active theme object. This is useful for authors who want to use these
+ * colors. */
+export const getTheme = () => resolveTheme(
+    window.matchMedia("(prefers-contrast: more)").matches,
+    window.matchMedia("(prefers-contrast: less)").matches,
+    storage.theme === '' ? undefined : storage.theme)
 
 /** Uses the given name, else local storage, else browser settings, to resolve and return a theme object. */
 function resolveTheme(hiContrast: boolean, loContrast: boolean, name?: keyof allThemes): theme {

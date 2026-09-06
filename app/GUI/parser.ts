@@ -3,11 +3,14 @@
 import * as marked from 'marked'
 import { getName, injectPronouns, listNames } from '../core/model/placeholders'
 import { getFronters } from '../core/model/system'
-import { outputHTML } from './display'
+import { outputHTML, output } from './display'
 import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, linkDescriptorName, linkDescriptors, triggerWarning } from '../core/model/model'
 import { characters } from '../story/characters'
 import { engineVersion, pronouns, selfPronouns, subjectMatch } from './consts'
 import { newHeadmate } from '../core/model/headmates'
+import { pick, pickRemove } from '../core/utils'
+import { storage } from '../core/persistence'
+import { getTheme } from './theme'
 
 /** Fork name: string start, @ symbol, any whitespace, 1+ words and any remaining words or whitespace. */
 const _untrimmed_fork_name = /(?<=^@)\s*\w+(\w| )*/gum
@@ -17,18 +20,30 @@ const _untrimmed_fork_descriptor = /(?<=^@@)\s*\w+(\w| |,)*/gum
 
 let _everInitParsing = false
 
-/** A little API of guaranteed key names (do not change them) for scripts */
+/** An alphabetical API available to scripting authors. Don't change key names. */
 const scriptAPI = {
-    version: engineVersion.change,
-    pronouns: pronouns,
-    selfPronouns: selfPronouns,
-    subjectMatch: subjectMatch,
-    newHeadmate: newHeadmate,
-    pronounify: injectPronouns,
     getName: getName,
     getNames: listNames,
-    jumpToFork: jumpToFork,
-    marked: marked
+    getTags: _getTags,
+    getTheme: getTheme,
+    goto: jumpToFork,
+    marked: marked,
+    newHeadmate: newHeadmate,
+    output: output,
+    outputHTML: outputHTML,
+    parseForks: separateIntoForks,
+    parseFork: _processFork,
+    parseForkDescriptor: _processForkDescriptor,
+    parseForkDescriptors: _processForkDescriptors,
+    parseText: _parseText,
+    pick: pick,
+    pickRemove: pickRemove,
+    pronounify: injectPronouns,
+    pronouns: pronouns,
+    theme: storage.theme,
+    selfPronouns: selfPronouns,
+    subjectMatch: subjectMatch,
+    version: engineVersion.change,
 }
 
 /** Extends the Marked.js engine to handle fork links, alted text, and code eval. Call once. */
@@ -99,7 +114,7 @@ export function initParsing(game: game) {
                     // Track the fork link and format into an HTML token, replacing this one
                     if (urlForkOrAlt.startsWith('@')) {
                         const withoutAtSymbol = urlForkOrAlt.substring(1)
-                        const link = processLink(game, token.text, withoutAtSymbol)
+                        const link = _processLink(game, token.text, withoutAtSymbol)
                         const button = _createForkLink(link)
                         game.story.links.push(link)
                         list[index] = {
@@ -159,7 +174,7 @@ export function separateIntoForks(game: game, str: string): fork[] {
         if (lastIndex !== 0) {
             const content = str.substring(lastIndex + matches[index - 1][0].length, match.index - 1).trim()
             if (content !== '') {
-                forks.push(processFork(game, lastForkName, content))
+                forks.push(_processFork(game, lastForkName, content))
             } else {
                 game.log.push({ type: "warn", text: `The fork "${lastForkName}" has no contents` })
             }
@@ -171,7 +186,7 @@ export function separateIntoForks(game: game, str: string): fork[] {
         if (index === matches.length - 1) {
             const content = str.substring(lastIndex + match[0].length).trim()
             if (content !== '') {
-                forks.push(processFork(game, forkName, content))
+                forks.push(_processFork(game, forkName, content))
             } else {
                 game.log.push({ type: "warn", text: `The fork "${forkName}" has no contents` })
             }
@@ -189,17 +204,28 @@ export function separateIntoForks(game: game, str: string): fork[] {
     return forks
 }
 
-/** Returns a fork with descriptors. Content and links to other forks are not parsed except to remove fork names and
- * descriptors. Fork links must wait until code and placeholders are processed, since they depend on dynamic content
- * (code can create fork links) that is known only when the fork is visited in-game. */
-function processFork(game: game, name: string, content: string): fork {
+/** Returns a fork with descriptors. Fork names and descriptors are omitted from content. Fork links must wait until
+ * code and placeholders are processed, since they depend on dynamic content (code can create fork links) that is known
+ * only when the fork is visited in-game. */
+function _processFork(game: game, name: string, content: string): fork {
+    const descriptorsParsedOut = _processForkDescriptors(game, content)
+
+    return {
+        name: name,
+        content: descriptorsParsedOut[1],
+        descriptors: descriptorsParsedOut[0]
+    }
+}
+
+/** Returns all fork descriptors found and parsed from the given content, as well as the content without that. */
+function _processForkDescriptors(game: game, content: string): [forkDescriptors[], string] {
     const forkDescriptorMatches = content.matchAll(_untrimmed_fork_descriptor)
     
     // Processes all fork descriptors anywhere in the fork.
     const descriptors: forkDescriptors[] = []
     const matches: string[] = []
     for (const match of forkDescriptorMatches) {
-        const parsed = processForkDescriptor(game, match[0])
+        const parsed = _processForkDescriptor(game, match[0])
         if (parsed) {
             descriptors.push(parsed)
         }
@@ -208,16 +234,11 @@ function processFork(game: game, name: string, content: string): fork {
 
     // Remove all matches from the content.
     matches.forEach(entry => { content = content.replace(entry, "") })
-
-    return {
-        name: name,
-        contentRaw: content,
-        descriptors: descriptors
-    }
+    return [descriptors, content]
 }
 
 /** Returns a fully valid fork descriptor, or undefined with errors logged. */
-function processForkDescriptor(game: game, str: string): forkDescriptors | undefined {
+function _processForkDescriptor(game: game, str: string): forkDescriptors | undefined {
     const args = str.split(',').map(o => o.trim().toLowerCase())
     const name = args.splice(0, 1)[0] as forkDescriptorName
 
@@ -270,6 +291,8 @@ function processForkDescriptor(game: game, str: string): forkDescriptors | undef
                 game.log.push({ type: "err", text: `Fork descriptor "time" has invalid duration: "${args[0]}"` })
             }
             break
+        case forkDescriptorName.Tags:
+            return { name: forkDescriptorName.Tags, tags: args }
         case forkDescriptorName.People:
             const systemName = args[0]
             if (args.length === 1 || args.length === 2) {
@@ -310,7 +333,7 @@ function processForkDescriptor(game: game, str: string): forkDescriptors | undef
 }
 
 /** Returns a fork link definition, omitting bad descriptors and logging errors. */
-function processLink(game: game, textPart: string, urlPart: string): forkLink {
+function _processLink(game: game, textPart: string, urlPart: string): forkLink {
     const newDescriptors: linkDescriptors[] = []
     const allDescriptors = urlPart.split(',').map(o => o.trim().toLowerCase())
     const forkToLinkTo = allDescriptors.splice(0, 1)[0]
@@ -352,6 +375,13 @@ function processLink(game: game, textPart: string, urlPart: string): forkLink {
         descriptors: newDescriptors
     }
 }
+
+/** Part of author scripting API. Apply placeholder injection and return the resulting markdown string. */
+function _parseText(game: game, text: string) {
+    const frontingList = getFronters(game.player.system)
+    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.count === 1)
+    return marked.parseInline(injected, { gfm: true, breaks: true }) as string
+}
 //#endregion
 
 /** Loads a fork by setting the game's current fork and options, parsing the fork contents, and sending them to display. */
@@ -365,10 +395,9 @@ export function jumpToFork(game: game, fork: fork) {
 
     // Inject placeholders
     const frontingList = getFronters(game.player.system)
-    fork.contentParsed = injectPronouns(frontingList.headmates[0], fork.contentRaw, frontingList.count === 1)
 
     // Output to HTML. Executes user code, handles fork options and alted text as side effects.
-    const html = marked.parse(fork.contentParsed ?? fork.contentRaw, { gfm: true, breaks: true }) as string
+    const html = marked.parse(injectPronouns(frontingList.headmates[0], fork.content, frontingList.count === 1), { gfm: true, breaks: true }) as string
     const container = document.createElement('span')
     container.setHTMLUnsafe(html)
 
@@ -382,6 +411,8 @@ export function jumpToFork(game: game, fork: fork) {
         if (node.nodeType === node.ELEMENT_NODE && (node as HTMLElement).tagName === 'BUTTON') {
             const button = node as HTMLButtonElement
             const forkNameIfAny = button.getAttribute('data-fork')
+            const descriptorString = button.getAttribute('data-descriptors')
+            _processForkDescriptor()
             if (forkNameIfAny) {
                 button.addEventListener('click', () => {
                     game.story.forks.some(fork => {
@@ -426,4 +457,13 @@ function _createAltedText(show: string, speak: string): HTMLSpanElement[] {
     toSpeak.textContent = speak
 
     return [ toShow, toSpeak ]
+}
+
+/** Returns all tags associated to a fork. Part of author API. */
+function _getTags(fork: fork): string[] {
+    const allTags: string[] = []
+    fork.descriptors
+        .filter(descriptor => descriptor.name === forkDescriptorName.Tags)
+        .forEach(entry => allTags.splice(0, 0, ...entry.tags))
+    return allTags
 }

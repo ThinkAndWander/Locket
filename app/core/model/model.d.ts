@@ -413,11 +413,8 @@ export type fork = {
     /** A unique, lowercased and trimmed fork name of \w word characters. */
     name: string,
 
-    /** Raw fork contents. */
-    contentRaw: string,
-
-    /** Fork contents after placeholder injection. */
-    contentParsed?: string,
+    /** The contents in game syntax, except fork definitions. Not placeholder-injected. */
+    content: string,
 
     /** Additional, case-sensitive info associated to the fork. See guide/Writing.md. */
     descriptors: forkDescriptors[]
@@ -428,12 +425,14 @@ export const enum forkDescriptorName {
     People = 'people',
     Time = 'time',
     Trigger = 'trigger',
+    Tags = 'tags'
 }
 
 /** The definitions of fork descriptors. Trimmed lowercase. See guide/Writing.md. */
 export type forkDescriptors = 
     { name: forkDescriptorName.People, character: character, headmate?: headmate } |
     { name: forkDescriptorName.Time, amount: number, unit: 'minutes' | 'hours' } |
+    { name: forkDescriptorName.Tags, tags: string[] } |
     { name: forkDescriptorName.Trigger, triggers: triggerWarning[] }
 
 /** Information for a clickable link to hyperlink to a different story section. */
@@ -583,6 +582,8 @@ export type allThemes = {
     strawberry: themeBasedOn
     magic: dynamicTheme
     unicorn: themeBasedOn
+    volcanic: themeBasedOn
+    nature: themeBasedOn
 }
 
 type readingFocus = {
