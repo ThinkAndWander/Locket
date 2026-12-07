@@ -8,11 +8,16 @@ export type memory = {
      * only the headmate that owns the memory, and emotions will not apply. */
     about: headmate[]
 
-    /** Timestamped to the nearest hour. */
+    /** The nearest hour since this mattered, allowing to compute the emotion at a given time
+     * as: max(0, modifier - (current - totalHour) * decay-per-hour). Being computable at any time eliminates the need
+     * to manage emotion weight each game tick. totalHour should be <= current. */
     totalHour: number
 
     /** Associated emotion and its modifier, decay per hour, and minimum value. */
     emotions?: [emotion, number, number, number][]
+
+    /** Any number of tags, used to categorize memories for author purposes. */
+    tags?: string[]
 }
 
 /** Attributes are given, or derived from stats. Storywriting should use this if possible. */
@@ -430,7 +435,7 @@ export const enum forkDescriptorName {
 
 /** The definitions of fork descriptors. Trimmed lowercase. See guide/Writing.md. */
 export type forkDescriptors = 
-    { name: forkDescriptorName.People, character: character, headmate?: headmate } |
+    { name: forkDescriptorName.People, people: { character: character, headmate?: headmate }[] } |
     { name: forkDescriptorName.Time, amount: number, unit: 'minutes' | 'hours' } |
     { name: forkDescriptorName.Tags, tags: string[] } |
     { name: forkDescriptorName.Trigger, triggers: triggerWarning[] }

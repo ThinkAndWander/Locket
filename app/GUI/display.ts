@@ -74,7 +74,7 @@ export function outputHTML(clear?: boolean, ...entries: HTMLElement[]): void {
 /** Part of author scripting API. Appends text parsed in Locket syntax (including placeholder injections) to output. */
 export function output(game: game, text: string) {
     const frontingList = getFronters(game.player.system)
-    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.count === 1)
+    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.knownCount === 1)
     const parsed = marked.parseInline(injected, { gfm: true, breaks: true }) as string
     _out.append(parsed)
 }

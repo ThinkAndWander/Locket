@@ -4,10 +4,10 @@ import * as marked from 'marked'
 import { getName, injectPronouns, listNames } from '../core/model/placeholders'
 import { getFronters } from '../core/model/system'
 import { outputHTML, output } from './display'
-import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, linkDescriptorName, linkDescriptors, triggerWarning } from '../core/model/model'
+import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, headmate, linkDescriptorName, linkDescriptors, triggerWarning } from '../core/model/model'
 import { characters } from '../story/characters'
 import { engineVersion, pronouns, selfPronouns, subjectMatch } from './consts'
-import { newHeadmate } from '../core/model/headmates'
+import { newHeadmate } from '../core/model/system'
 import { pick, pickRemove } from '../core/utils'
 import { storage } from '../core/persistence'
 import { getTheme } from './theme'
@@ -294,35 +294,39 @@ function _processForkDescriptor(game: game, str: string): forkDescriptors | unde
         case forkDescriptorName.Tags:
             return { name: forkDescriptorName.Tags, tags: args }
         case forkDescriptorName.People:
-            const systemName = args[0]
-            if (args.length === 1 || args.length === 2) {
-                let foundBySystem: character | undefined
-                for (const character of characters) {
-                    if (systemName === character.self.systemName?.toLowerCase()) {
-                        foundBySystem = character
-                        break
-                    }
-                }
+            const identifiedPeople: { character: character, headmate?: headmate }[] = []
 
-                if (foundBySystem) {
-                    if (args.length === 2) {
-                        const headmateName = args[1]
-                        for (const headmate of foundBySystem.self.headmates) {
-                            if (headmateName === headmate.name?.toLowerCase()) {
-                                return { name: forkDescriptorName.People, character: foundBySystem, headmate: headmate}
-                            }
+            args[0].split(',').forEach(person => {
+                const systemName = person
+                if (args.length === 1 || args.length === 2) {
+                    let foundBySystem: character | undefined
+                    for (const character of characters) {
+                        if (systemName === character.self.systemName?.toLowerCase()) {
+                            foundBySystem = character
+                            break
                         }
-                        game.log.push({ type: "err", text: `Fork descriptor "people" for system "${foundBySystem.self.systemName}" has unknown headmate name: "${headmateName}"`})
+                    }
+
+                    if (foundBySystem) {
+                        if (args.length === 2) {
+                            const headmateName = args[1]
+                            for (const headmate of foundBySystem.self.headmates) {
+                                if (headmateName === headmate.name?.toLowerCase()) {
+                                    identifiedPeople.push({ character: foundBySystem, headmate: headmate})
+                                }
+                            }
+                            game.log.push({ type: "err", text: `Fork descriptor "people" for system "${foundBySystem.self.systemName}" has unknown headmate name: "${headmateName}"`})
+                        } else {
+                            identifiedPeople.push({ character: foundBySystem })
+                        }
                     } else {
-                        return { name: forkDescriptorName.People, character: foundBySystem }
+                        game.log.push({ type: "err", text: `Fork descriptor "people" has unknown person name: "${systemName}"` })
                     }
                 } else {
-                    game.log.push({ type: "err", text: `Fork descriptor "people" has unknown person name: "${systemName}"` })
+                    game.log.push({ type: "err", text: `Fork descriptor "people" has wrong argument count: ${args.length}` })
                 }
-            } else {
-                game.log.push({ type: "err", text: `Fork descriptor "people" has wrong argument count: ${args.length}` })
-            }
-            break
+            })
+            return { name: forkDescriptorName.People, people: identifiedPeople }
         default: name satisfies never // catch missing TS cases
             game.log.push({ type: "err", text: `Unknown fork descriptor: "${name}"` })
             break
@@ -379,7 +383,7 @@ function _processLink(game: game, textPart: string, urlPart: string): forkLink {
 /** Part of author scripting API. Apply placeholder injection and return the resulting markdown string. */
 function _parseText(game: game, text: string) {
     const frontingList = getFronters(game.player.system)
-    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.count === 1)
+    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.knownCount === 1)
     return marked.parseInline(injected, { gfm: true, breaks: true }) as string
 }
 //#endregion
@@ -397,7 +401,7 @@ export function jumpToFork(game: game, fork: fork) {
     const frontingList = getFronters(game.player.system)
 
     // Output to HTML. Executes user code, handles fork options and alted text as side effects.
-    const html = marked.parse(injectPronouns(frontingList.headmates[0], fork.content, frontingList.count === 1), { gfm: true, breaks: true }) as string
+    const html = marked.parse(injectPronouns(frontingList.headmates[0], fork.content, frontingList.knownCount === 1), { gfm: true, breaks: true }) as string
     const container = document.createElement('span')
     container.setHTMLUnsafe(html)
 
@@ -412,8 +416,40 @@ export function jumpToFork(game: game, fork: fork) {
             const button = node as HTMLButtonElement
             const forkNameIfAny = button.getAttribute('data-fork')
             const descriptorString = button.getAttribute('data-descriptors')
-            _processForkDescriptor()
+
             if (forkNameIfAny) {
+                if (descriptorString) {
+                    const descriptor = _processForkDescriptor(game, descriptorString)
+                    if (descriptor) {
+                        switch (descriptor.name) {
+                            case forkDescriptorName.People:
+                                descriptor.people.forEach(person1 => {
+                                    descriptor.people.forEach(person2 => {
+                                        if (person1 === person2) { return } // Don't compare self to self
+
+                                        if (person1.headmate) {
+                                            const foundMemory = person1.headmate.memories.find(memory =>
+                                                memory.about.includes(person2.headmate ?? person2.character.self.headmates[0]))
+                                            if (foundMemory) {
+                                                // TODO: handle this
+                                                throw
+                                            }
+                                        }
+                                    })
+                                })
+                                break
+                            case forkDescriptorName.Time:
+                                break
+                            case forkDescriptorName.Trigger:
+                                break
+                            case forkDescriptorName.Tags:
+
+                                break
+                            default: descriptor satisfies never
+                        }
+                    }
+                }
+
                 button.addEventListener('click', () => {
                     game.story.forks.some(fork => {
                         if (fork.name.trim() === forkNameIfAny) {

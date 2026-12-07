@@ -92,7 +92,7 @@ Locket supports:
 
 Locket stores explicit user preferences in localstorage. It collects no data and makes no network calls for resources that aren't a part of Locket itself, because the author is very tired of data extortion practices. (You can verify this in devtools by pressing F12 and go to Network and Storage tabs.)
 
-__Player focuses__  
+__Player focused__  
 User preferences override the default presentation, because the experience revolves around the user, not the author.
 
 Pronouns allow you to define yoursel(ves). Any character can be a system of headmates, and the player is allowed this at the start.
@@ -137,6 +137,9 @@ Locket maintains an exportable log of inputs and outputs in history, along with 
 
 __Reminders__  
 Locket can be configured to occasionally remind the user of a custom message, like to take medicine, drink water, take a break or save and exit. The message appears at the top of the next response, such as after clicking a link.
+
+__API__
+Locket is openly extensible, with backwards compatibility guarantees. When possible, derived data (such as a headmate's current fronting interest, or emotions) are not stored. This helps keep scalability, avoid constant iteration each game tick, and avoids needing to remember to update it.
 
 ## Future and Roadmap
 

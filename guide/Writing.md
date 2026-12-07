@@ -62,11 +62,11 @@ That's the basics!
 
 ### All fork descriptors
 
-`@@ people name1, name2, ...` Describes who is near and aware of each other, affecting mood and memories. Use system names to reference the whole character, or hyphenate the system and headmate like `Gerald-Kyra` to be specific.
+`@@ people name1, name2, ...` Describes who is near and aware of each other, affecting mood and memories. Use system names to reference the whole character, or hyphenate the system and headmate like `Gerald-Kyra` to be specific. When the fork loads, everyone listed will become aware of each other, and any associated moods will take effect.
 
-`@@ time number unit` tells the game how much time passes by visiting this fork. It's how we simulate the passage of time! The unit can be `minutes` or `hours`.
+`@@ time number unit` tells the game how much time passes by visiting this fork. It's how we simulate the passage of time! The unit can be `minutes` or `hours`. When the fork loads, this much time will transpire.
 
-`@@ trigger name1, name2, ...` Informs that the fork contains or may lead to [triggers](#coziness-and-triggers) (see link for names).
+`@@ trigger name1, name2, ...` Informs that the fork contains or may lead to [triggers](#coziness-and-triggers) (see link for names). This affects the visibility of the link and interaction with it.
 
 `@@ tags one, two, three, ...` Applies arbitrary tags to the fork which can be used with programming.
 

@@ -1,4 +1,4 @@
-import { newHeadmate } from "../core/model/headmates"
+import { newHeadmate } from "../core/model/system"
 import { game } from "../core/model/model"
 import { storage, loadFromLocalStorage } from "../core/persistence"
 import { initDisplay } from "../GUI/display"
