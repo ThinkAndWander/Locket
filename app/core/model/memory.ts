@@ -1,16 +1,5 @@
 import { emotion, game, headmate, memory } from "./model"
 
-export function cloneMemory(memory: memory): memory {
-    return {
-        about: [...memory.about],
-        totalHour: memory.totalHour,
-        emotions: memory.emotions
-            ? [...memory.emotions.map(e => [...e]) as [emotion, number, number, number][]]
-            : [],
-        tags: memory.tags ? [...memory.tags] : []
-    } satisfies Required<typeof memory> // highlights optional changes to help this stay up-to-date.
-}
-
 /** Gets the total emotion value associated to the "about" headmate. */
 export function getEmotionWeight(game: game, memories: memory[], about: headmate): { [key in emotion]: number } {
     const emotions: { [key in emotion]: number } = {
@@ -44,10 +33,31 @@ export function getEmotionWeight(game: game, memories: memory[], about: headmate
     return emotions
 }
 
-export function memoriesOf(memory: memory, about: headmate[]): memory {
+export function memoriesOf(headmates: headmate[]): memory[] {
+    const memories: memory[] = []
+    headmates.forEach(headmate => memories.push(...headmate.memories))
+    return memories
+}
 
+export function getTaggedMemories(headmates: headmate[], tags: string[]): memory[] {
+    const memories: memory[] = []
+    headmates.forEach(headmate => {
+        memories.push(...headmate.memories.filter(memory => {
+            memory.tags && memory.tags.every(tag => tags.includes(tag))
+        }))
+    })
+    return memories
+}
+
+export function addMemory(headmate: headmate, memory: memory): void {
+    headmate.system.headmates.forEach(thisHeadmate => {
+        if (thisHeadmate === headmate) {
+            headmate.frontPresence.shareMemories[0]
+        }
+    })
 }
 
 // Write a function to find all unique headmates with shared * (memory, emotion, etc) to a list of headmates
 // Write a function to do a wide general query based on memories across any number of systems/headmates
 // Write a function to aggregate to a specific body presence or interest etc. across headmates
+// Write functions for headmate.reactions

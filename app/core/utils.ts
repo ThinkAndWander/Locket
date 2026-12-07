@@ -36,3 +36,22 @@ export function shuffle(...rest: unknown[]): unknown[] {
     }
     return rest
 }
+
+/** Part of script authoring API. Gets a function that makes random numbers in range 0-1.
+ * This is Tommy Ettinger's 2017 public domain Mulberry32 PRNG (see License.txt). */
+export function random(seed?: number) {
+    let newSeed = seed ?? (Math.random() * 2**32) >>> 0
+    newSeed = (newSeed + 0x9e3779b9) | 0;  // the `| 0` coerces it into a 32-bit int
+    newSeed ^= newSeed >>> 16;
+    newSeed = Math.imul(newSeed, 0x21f0aaad);
+    newSeed ^= newSeed >>> 15;
+    newSeed = Math.imul(newSeed, 0x735a2d97);
+    newSeed ^= newSeed >>> 15;
+
+  return function(): number {
+    let t = newSeed += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}

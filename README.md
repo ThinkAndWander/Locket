@@ -12,3 +12,4 @@ A cozy slice-of-life text adventure where you live and discover your own adventu
 This game is free and open source under CC-By-NC 4.0. Fonts are redistributed following SIL Open Font License 1.1. 
 
 [See the License.txt file](https://github.com/ThinkAndWander/Locket/blob/main/License.txt) for more info.
+[See the CONTRIBUTING.md file](https://github.com/ThinkAndWander/Locket/blob/main/CONTRIBUTING.md) to contribute!
