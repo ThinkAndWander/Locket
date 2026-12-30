@@ -8,11 +8,16 @@ export type memory = {
      * only the headmate that owns the memory, and emotions will not apply. */
     about: headmate[]
 
-    /** Timestamped to the nearest hour. */
+    /** The nearest hour since this mattered, allowing to compute the emotion at a given time
+     * as: max(0, modifier - (current - totalHour) * decay-per-hour). Being computable at any time eliminates the need
+     * to manage emotion weight each game tick. totalHour should be <= current. */
     totalHour: number
 
     /** Associated emotion and its modifier, decay per hour, and minimum value. */
     emotions?: [emotion, number, number, number][]
+
+    /** Any number of tags, used to categorize memories for author purposes. */
+    tags?: string[]
 }
 
 /** Attributes are given, or derived from stats. Storywriting should use this if possible. */
@@ -138,19 +143,22 @@ export const enum frontingPresenceType {
     Known = 2
 }
 
-/** Interactions with other headmates. */
+/** Interactions with other headmates. All numbers are percentages in range [0,1] inclusive. The associated seeds are
+ * unchanging numbers generated on first set, and that seed should be used for its corresponding random checks,
+ * starting from index 0 (via a getRandom() call in utils.ts) to ensure always the same values are used across
+ * different checks. */
 type frontingPresence = {
-    /** Numbers 0-1 to observe and share mood (mixes by percent). */
-    shareMood?: [number, number]
+    /** [observe mood %, share mood %, observe seed, share seed]. See 'frontingPresence' definition. */
+    shareMood?: [number, number, number, number]
 
-    /** Number 0-1 to observe stats. Bool to share attributes or not. Number 0-1 to mix stats by %. */
-    shareAttributes?: [number, boolean, number]
+    /** [observe %, share %, strength mult %, observe seed, share seed]. See 'frontingPresence' definition. */
+    shareAttributes?: [number, number, number, number]
 
-    /** A number 0-1 to observe and boolean to share skills or not. */
-    shareSkills?: [number, boolean]
+    /** [observe %, share %, observe seed, share seed]. See 'frontingPresence' definition. */
+    shareSkills?: [number, number, number, number]
 
-    /** A number 0-1 to observe and boolean to share memories or not. */
-    shareMemories?: [number, boolean]
+    /** [observe %, share %, observe seed, share seed]. See 'frontingPresence' definition. */
+    shareMemories?: [number, number, number, number]
 
     /** When this headmate fronts, applies a negative modifier to the currently-fronting to cause them to stop. When
      * multiple are pushy like this, the suppression applies to all and at least 1 headmate will remain fronting. */
@@ -220,7 +228,8 @@ export type headmate = {
     /** How much this headmate wants to be fronting, whether or not they are. */
     frontFactor: frontingFactor
 
-    /** An event-triggered system of responses that simulate changes in personality, attributes, fronting, etc. */
+    /** An event-triggered system of responses that simulate changes in personality, attributes, fronting, etc.
+     * TODO implement this */
     reactions: reaction
 
     /** The name of this headmate. A singlet should always have a name. If undefined, the system name gets used, and if
@@ -273,27 +282,24 @@ export type character = { self: system, id: number }
 //#region Player and game state
 /** Options across the app, mostly about usage and settings like volume. */
 export type appOptions = {
-    /** Global, music, sfx, voice. Each is a number from 0 to 1 where 1 is full volume. */
+    /** Global, music, sfx, voice. Each is a number from 0 to 1 where 1 is full volume. TODO: implement this. */
     volumes: [number, number, number, number]
 
-    /** Stops animation if set to false. Undefined reads the browser's reduced motion preference. */
+    /** Stops animation if set to false. Undefined reads the browser's reduced motion preference.
+     * TODO: implement this. */
     noAnimation?: boolean
 
-    /** A multiplier for text size, for visual ease. */
+    /** A multiplier for text size, for visual ease. TODO: implement this. */
     fontScaling: number
 
     /** Subjects that a player may detest, be uncomfortable around or feel threatened by. Blocking a trigger makes its
-     * warning more prominent and hides the associated text so that you need to manually show it. */
-    blockedTriggers: reaction[]
+     * warning more prominent and hides the associated text so that you need to manually show it.
+     * TODO: implement this. */
+    blockedTriggers: triggerWarning[]
 
-    /** We can produce screen reader-specific text, and does so, in cases where it would improve the
-     * flow of speech. This usually beats what narration would produce today. See writing guidelines in guide/Writing.md. */
+    /** This disables screen reader-specific text (a game authoring feature for better accessibility). See writing
+     * guidelines in guide/Writing.md. TODO: implement this. */
     disableTTSOptimization?: boolean
-}
-
-/** Options to affect gameplay mechanics. */
-export type gameOptions = {
-    
 }
 
 /** A player and their metadata. */
@@ -321,6 +327,33 @@ export type player = {
     hoursAwake: number
 }
 
+/** The variables persisted in the user's local storage. Never add identifying info here.
+ * Snapshot data is tied to loading and saving games. */
+export type storageData = {
+    /** Options across the app, e.g. usage, settings like volume, and game options. */
+    appOptions: appOptions
+
+    /** The user's display settings. */
+    display: displayPreferences
+
+    /** All milestones ever achieved (regardless of which save is active). */
+    milestones: milestone[]
+
+    /** The user's active theme by name, or an empty string if not explicitly set. */
+    theme: keyof allThemes | ''
+
+    /** All of these values act as a snapshot taken just before loading a new fork, so this is optional and only loads
+     * if present. This is stored and applied in game.ts. */
+    snapshot?: {
+        characters: { [id: string]: system }
+        player: player
+        hourTotal: number
+        randomState: [number, number]
+        activeForkName: string // remembers the fork by name since fork names are static
+        activeCodeContext: string | object // remembers the code context 
+    }
+}
+
 /** An instance of a loaded, running game. */
 export type game = {
     player: player
@@ -328,11 +361,10 @@ export type game = {
     /** This is all hours since the start of the game. */
     hourTotal: number
 
-    /** Options to change gameplay. */
-    gameOptions: gameOptions
-
-    /** Options across the app, mostly about usage and settings like volume. */
-    appOptions: appOptions
+    /** The [seed, index] for the seeded randomizer. On load, numbers are exhausted from the seed until it returns to
+     * the same spot as before, so that they will be deterministic between game loads unless set from an async
+     * callback or Math.random is used instead of the engine's seeded randomizer. */
+    randomState: [number, number]
 
     /** The story branching state of data. */
     story: {
@@ -342,23 +374,25 @@ export type game = {
         callbacks: {
             /** After the fork finishes loading. Not after rendering; use requestAnimationFrame for that. Use this when
              * reading elements of this fork in the DOM is preferential. TODO: make this the default. */
-            afterLoad: (() => {})[]
+            afterLoad: ((isUndo: boolean) => {})[]
 
             /** When the fork would unload, from closing the game or by any means. Use this to de-register global event
              * listeners, or undo any changes to existing elements in the page outside of the current fork. */
-            beforeUnload: (() => {})[]
+            beforeUnload: ((isUndo: boolean) => {})[]
 
             /** After the user saves changes to their preferences. Use this to update derived logic. TODO: implement. */
-            afterPreferenceChanged:  (() => {})[]
+            afterPreferenceChanged:  ((isUndo: boolean) => {})[]
 
             /** Before the user saves. Use this to manage story state as needed. TODO: implement. */
-            beforeSave: ((manual?: boolean) => {})[]
+            beforeSave: ((isUndo: boolean, manual?: boolean) => {})[]
 
             /** After any fork loads. This is the global version that doesn't get cleared and runs for all forks. It
              * runs before non-global after-load logic. */
-            globalAfterLoad:  (() => {})[]
+            globalAfterLoad:  ((isUndo: boolean) => {})[]
         }
     }
+
+    undo: NonNullable<storageData['snapshot']>[]
 
     /** A log of unexpected warnings and errors produced by the game parser or elsewhere. */
     log: log[]
@@ -413,11 +447,8 @@ export type fork = {
     /** A unique, lowercased and trimmed fork name of \w word characters. */
     name: string,
 
-    /** Raw fork contents. */
-    contentRaw: string,
-
-    /** Fork contents after placeholder injection. */
-    contentParsed?: string,
+    /** The contents in game syntax, except fork definitions. Not placeholder-injected. */
+    content: string,
 
     /** Additional, case-sensitive info associated to the fork. See guide/Writing.md. */
     descriptors: forkDescriptors[]
@@ -428,12 +459,14 @@ export const enum forkDescriptorName {
     People = 'people',
     Time = 'time',
     Trigger = 'trigger',
+    Tags = 'tags'
 }
 
 /** The definitions of fork descriptors. Trimmed lowercase. See guide/Writing.md. */
 export type forkDescriptors = 
-    { name: forkDescriptorName.People, character: character, headmate?: headmate } |
+    { name: forkDescriptorName.People, people: { character: character, headmate?: headmate }[] } |
     { name: forkDescriptorName.Time, amount: number, unit: 'minutes' | 'hours' } |
+    { name: forkDescriptorName.Tags, tags: string[] } |
     { name: forkDescriptorName.Trigger, triggers: triggerWarning[] }
 
 /** Information for a clickable link to hyperlink to a different story section. */
@@ -470,7 +503,7 @@ export const enum triggerWarning {
     /** Moving through or describing tight corridors. "The bus is cramped. All you see are shoulders" */
     Claustrophobia = 'claustrophobia',
 
-    /** Includes nest and web descriptions. "Do you want to see my pet spider?" */
+    /** Includes nest and web descriptions. "A cute jumping spider landed on her hand." */
     Arachnophobia = 'arachnophobia',
 
     /** Can cause players to think about and be dysphoric. "I wish I could be myself in public" */
@@ -583,6 +616,8 @@ export type allThemes = {
     strawberry: themeBasedOn
     magic: dynamicTheme
     unicorn: themeBasedOn
+    volcanic: themeBasedOn
+    nature: themeBasedOn
 }
 
 type readingFocus = {

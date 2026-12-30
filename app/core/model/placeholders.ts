@@ -4,7 +4,8 @@ import { headmate } from './model'
 export type pronounSet = keyof typeof pronouns
 export type selfPronounSet = keyof typeof selfPronouns
 
-/** This function takes a string and makes substitutions for words, including contextually sensitive
+/** Part of script authoring API.
+ * This function takes a string and makes substitutions for words, including contextually sensitive
  * words that are not pronouns, based on the given headmate's pronoun preferences. It returns the new string. */
 export function injectPronouns(headmate: headmate, str: string, soloFronting?: boolean): string {
 
@@ -83,8 +84,8 @@ export function injectPronouns(headmate: headmate, str: string, soloFronting?: b
     .replaceAll("%am", subjectMatch[plurality1P_subjectMatch][0])
     .replaceAll("%was", subjectMatch[plurality1P_subjectMatch][1])
     .replaceAll("%have", pronoun1P(2) + ` ${subjectMatch[plurality1P_subjectMatch][2]}`)
-    .replaceAll("%I'm", pronoun1P(4) + ` ${subjectMatch[plurality1P_subjectMatch][4]}`)
-    .replaceAll("%I've", pronoun1P(5) + ` ${subjectMatch[plurality1P_subjectMatch][5]}`)
+    .replaceAll("%I'm", pronoun1P(0) + ` ${subjectMatch[plurality1P_subjectMatch][4]}`)
+    .replaceAll("%I've", pronoun1P(0) + ` ${subjectMatch[plurality1P_subjectMatch][5]}`)
     .replaceAll("%are", prns3P !== 'appendForNames' ? ` ${subjectMatch[plurality3P][0]}` : '')
     .replaceAll("%were", prns3P !== 'appendForNames' ? ` ${subjectMatch[plurality3P][1]}` : '')
     .replaceAll("%have", prns3P !== 'appendForNames' ? ` ${subjectMatch[plurality3P][2]}` : '')
@@ -125,7 +126,8 @@ export const enum listNameFormat {
   Or
 }
 
-/** Lists headmates by name, using the system name only if > 3 are co-fronting and there is a system name. */
+/** Part of script authoring API.
+ * Lists headmates by name, using the system name only if > 3 are co-fronting and there is a system name. */
 export function listNames(headmates: headmate[], format: listNameFormat): string {
   if (headmates.length === 1) { return getName(headmates[0]) }
   if (headmates.length > 3 && headmates[0].system.systemName) { return headmates[0].system.systemName }
@@ -149,7 +151,8 @@ export function listNames(headmates: headmate[], format: listNameFormat): string
   return ''
 }
 
-/** Returns the name of a headmate, respecting "always plural" first pronouns by using the system name, if defined. */
+/** Part of script authoring API.
+ * Returns the name of a headmate, respecting "always plural" first pronouns by using the system name, if defined. */
 export function getName(headmate: headmate): string {
   return (headmate.pronouns1P === 'always plural')
     ? headmate.system.systemName ?? headmate.name ?? ''

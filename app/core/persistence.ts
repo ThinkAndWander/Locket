@@ -1,21 +1,10 @@
-import { allThemes, displayPreferences, milestone } from "./model/model"
+import { storageData } from "./model/model"
+import { serialize } from "./utils"
 
 // Use only one storage key to avoid ever creating fragments from coding mistakes.
 const _localStorageKey = 'LocketGame'
 const _localStorageFlushDelay = 300
 let _savingTimerId: number | undefined
-
-/** The variables persisted in the user's local storage. Never add identifying info here. */
-export type storageData = {
-  /** The user's active theme by name, or an empty string if not explicitly set. */
-  theme: keyof allThemes | ''
-
-  /** The user's display settings. */
-  display: displayPreferences
-
-  /** All milestones the player has ever unlocked. */
-  milestones: milestone[]
-}
 
 /** This is called in start.ts, filling in defaults and is safe to use immediately. Do not reassign. Anything depending
  * on value changes here should coordinate with a function so they can receive updates. */
@@ -23,15 +12,7 @@ export let storage: storageData
 
 /** Changes the storage to the given arbitrary data, with defaults filled in. */
 export function overwritePreferences(data: Partial<storageData>) {
-  storage = _fillDefaults(data)
-}
-
-/** Combines a partial local storage copy to fill in with current loaded data, else defaults. */
-function _fillDefaults(storage: Partial<storageData>): storageData {
-  storage.milestones ??= []
-  storage.theme ??= ''
-  storage.display ??= {}
-  return storage as storageData
+  setStorage(fillDefaults(data))
 }
 
 /** Saves all values in the local storage object after ~300ms of not calling this function (to allow rapid changes to
@@ -39,19 +20,31 @@ function _fillDefaults(storage: Partial<storageData>): storageData {
 export function saveToLocalStorage(immediate?: boolean): void {
   if (immediate) {
     window.clearTimeout(_savingTimerId)
-    localStorage.setItem(_localStorageKey, JSON.stringify(_fillDefaults(storage)))
+    localStorage.setItem(_localStorageKey, serialize(fillDefaults(storage)))
   } else {
     window.clearTimeout(_savingTimerId)
     _savingTimerId = window.setTimeout(() => {
-      localStorage.setItem(_localStorageKey, JSON.stringify(_fillDefaults(storage)))
+      localStorage.setItem(_localStorageKey, serialize(fillDefaults(storage)))
     }, _localStorageFlushDelay)
   }
 }
 
-/** Loads all persisted preferences, filling in defaults. */
-export function loadFromLocalStorage(): void {
-  const json = localStorage.getItem(_localStorageKey)
+// NOTE: loadFromLocalStorage is located in parser.ts. (Update this message if it changes.)
 
-  try { storage = _fillDefaults(JSON.parse(json ?? '{}') as Partial<storageData>) } 
-  catch { storage = _fillDefaults({}) }
+/** Overwrites the storage data. */
+export function setStorage(value: storageData) {
+  storage = value
+}
+
+/** Combines a partial local storage copy to fill in with current loaded data, else defaults. */
+export function fillDefaults(storage: Partial<storageData>): storageData {
+  storage.appOptions ??= {
+    volumes: [1, 0.3, 0.5, 1],
+    fontScaling: 1,
+    blockedTriggers: []
+  }
+  storage.display ??= {}
+  storage.milestones ??= []
+  storage.theme ??= ''
+  return storage as storageData
 }

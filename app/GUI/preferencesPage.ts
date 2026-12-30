@@ -1,5 +1,5 @@
 import { allThemes, readFocusRuler } from "../core/model/model"
-import { storage, saveToLocalStorage } from "../core/persistence"
+import { saveToLocalStorage, storage } from "../core/persistence"
 import { boldLevels, bundleFontList, columnWidths, defaultZoom, knownFontNames, letterSpacings, lineSpacings, paragraphBorders, paragraphMargins, paragraphMarkings, readFocusBehaviorHighlight, readFocusBehaviorRuler, readFocusRulerWhen, readFocusSizeHighlight, readFocusSizeRuler, readingFocuses, tintBlends, wordSpacings } from "./consts"
 import { SuggestedInput } from "./SuggestedInput"
 import { applyTheme, resolveCSSFilter, themes } from "./theme"
@@ -79,7 +79,7 @@ export function initPreferencesPage(): void {
         } else {
             storage.display.font = bundleFontList[index][0]
             for (let i = 0; i < bundledFonts.children.length; i++) {
-                const item = bundledFonts.children[i] as HTMLOptionElement;
+                const item = bundledFonts.children[i] as HTMLOptionElement
                 if (item.tagName === 'OPTION' && writeInFont.searchbox.value.trim().toLowerCase() === item.text.toLowerCase()) {
                     item.selected = true
                 }
@@ -416,7 +416,7 @@ export function initPreferencesPage(): void {
         ['prefsFocusOpacity', `${storage.display.readingFocus?.opacity ?? '25'}`, (newValue: number) => {
             storage.display.readingFocus!.opacity = Math.min(Math.max(newValue ?? 25, 0), 100)
         }]
-    ] as const;
+    ] as const
     items.forEach(entry => {
         const slider = document.getElementById(entry[0]) as HTMLInputElement
         const num = document.getElementById(`${entry[0]}Num`) as HTMLInputElement

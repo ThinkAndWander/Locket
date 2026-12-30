@@ -1,6 +1,10 @@
+import { marked } from "marked"
 import { storage } from "../core/persistence"
 import { defaultZoom } from "./consts"
 import { applyDisplayPreferences, initPreferencesPage, togglePreferences } from "./preferencesPage"
+import { getFronters } from "../core/model/system"
+import { injectPronouns } from "../core/model/placeholders"
+import { game } from "../core/model/model"
 
 let _out: HTMLElement // Output region.
 let _in: HTMLTextAreaElement // Input textbox.
@@ -57,7 +61,8 @@ function _initHeaderBar(): void {
     })
 }
 
-/** Append any HTML element to the output. If all output is cleared, use the "autofocus" property on the first item to
+/** Part of script authoring API.
+ * Append any HTML element to the output. If all output is cleared, use the "autofocus" property on the first item to
  * focus it for accessibility. */
 export function outputHTML(clear?: boolean, ...entries: HTMLElement[]): void {
     if (clear) {
@@ -67,9 +72,12 @@ export function outputHTML(clear?: boolean, ...entries: HTMLElement[]): void {
     }
 }
 
-/** Appends unsanitized text to output. */
-export function outputText(text: string) {
-    _out.append(text)
+/** Part of script authoring API. Appends text parsed in Locket syntax (including placeholder injections) to output. */
+export function output(game: game, text: string) {
+    const frontingList = getFronters(game.player.system)
+    const injected = injectPronouns(frontingList.headmates[0], text, frontingList.knownCount === 1)
+    const parsed = marked.parseInline(injected, { gfm: true, breaks: true }) as string
+    _out.append(parsed)
 }
 
 /** Input listeners fire when the textbox receives input. */

@@ -3,6 +3,7 @@
 This guide is just for programmers and anyone who is curious about how it works, not how to write text for it. See [Writing.md](https://github.com/ThinkAndWander/Locket/blob/main/guide/Writing.md) for that!
 
 See License.txt for source code usage rights.
+See CONTRIBUTING.md for information about contributing to this.
 
 ## Compiling
 This project uses npm, typescript and eslint.
@@ -40,9 +41,9 @@ These folders and files allow the site to be bookmarked in a special way that ma
 [Read about Progressive Web Apps (PWAs) here.](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 
 **Recreating the picture assets for PWAs**  
-If you need to replace these, start with an SVG file because you'll neeed to rescale a lot for all the images. The current SVG is in `/assets/Locket.svg`. I created a large 512x512 drawing in a program like [Krita](https://krita.org/en/), pasted the resulting image into [Inkscape](https://inkscape.org/) to use Trace Bitmap, and moved the resulting SVG to [Graphite.art](https://graphite.art/) to set the Artboard size and center it on a 512x512 canvas. Then I used a [PWA icon generator site](https://www.pwa-icon-generator.com/) to get the assets to use. If you use this one, set the background color to `#3b82f6`. It will produce a .zip file and tell you how to use it.
+If you need to replace these, start with an SVG file because you'll neeed to rescale a lot for all the images. The current SVG is in `/assets/Locket.svg`. The author created a large 512x512 drawing in a program like [Krita](https://krita.org/en/), pasted the resulting image into [Inkscape](https://inkscape.org/) to use Trace Bitmap, and moved the resulting SVG to [Graphite.art](https://graphite.art/) to set the Artboard size and center it on a 512x512 canvas. Then the author used a [PWA icon generator site](https://www.pwa-icon-generator.com/) to get the assets to use. If you use this one, set the background color to `#3b82f6`. It will produce a .zip file and tell you how to use it.
 
-> Note: the linked generator produces a .png for the favicon, but you may prefer [a favicon generator](https://favicon.io/favicon-converter/) instead. I prefer the icon file for its universal browser support.
+> Note: the linked generator produces a .png for the favicon, but you may prefer [a favicon generator](https://favicon.io/favicon-converter/) instead. The author prefers the icon file for its universal browser support.
 
 **Styles and CSS structure**  
 CSS is defined in styles.css only for statically known styles. Because stylesheets aren't reliably editable through code, both a `<style>` element and constructed stylesheet are added in theme.ts to achieve atomic removal and refresh of code-derived styles. This includes recolorable SVGs and styles associated to specific fonts, because these can't be applied with @font-face.
@@ -57,12 +58,18 @@ Locket is a simple program. It uses a Markdown parser, which is extended to hand
 - [%placeholders](https://github.com/ThinkAndWander/Locket/blob/main/guide/Writing.md#placeholders) for pronouns
 - `` `JS/HTML` `` that runs on fork load
 
-Then the game loads a saved file or spins up a new one, parses story.md into an array of forks and their metadata, and
-begins a day-energy based cycle of encounters for the player. That's it in a nutshell!
+The program loads from localstorage or spins up a new one, then parses story.md into an array of forks and metadata. It attempts to load, then begins from the loaded or first fork in story.md.ts, creating a save. Locket also uses a day-energy based cycle of encounters after the intro. That's it in a nutshell!
+
+This and other guide files should cover most questions. The code itself is also well-commented.
+
+**Implicit trust**
+It's assumed that authored code is trustworthy because users control their own code, though it's possible to disable this. In the future, a stricter controlled environment should be used.
+
+**Serialization**
+`storage` in persistence.ts is the mutable source of truth for all serialized data, including I/O. Derived and known data should not be stored if possible, for speed and scalability. Functions serialize to/from strings. Data is mutated directly for user preferences
 
 **How characters work**  
-Basically the entire game revolves around characters. They're defined in story/characters.ts as a system of 1+
-headmates. Most are singlets.
+Basically the entire game revolves around characters. They're defined in story/characters.ts as a system of 1+ headmates. Most are singlets.
 
 Headmates possess:
 - Variables, like stats, attributes and skills
@@ -83,7 +90,7 @@ __Accessible by default__
 Locket supports:
 - All accessibility standards
 - All responsive app and PWA standards + full offline
-- Browsers since 2021. Test with `@supports` and [caniuse.com](caniuse.com)
+- Browsers up to 5 years ago. Test with `@supports` and [caniuse.com](caniuse.com)
 - Theme choice, filters and tinting, user CSS/JS
 - Extensive typographic support
 - Bundled fonts, including OpenDyslexic and Comfortaa
@@ -92,7 +99,7 @@ Locket supports:
 
 Locket stores explicit user preferences in localstorage. It collects no data and makes no network calls for resources that aren't a part of Locket itself, because the author is very tired of data extortion practices. (You can verify this in devtools by pressing F12 and go to Network and Storage tabs.)
 
-__Player focuses__  
+__Player focused__  
 User preferences override the default presentation, because the experience revolves around the user, not the author.
 
 Pronouns allow you to define yoursel(ves). Any character can be a system of headmates, and the player is allowed this at the start.
@@ -121,7 +128,7 @@ Fonts support zooming, changing boldness, and spacing options. A tool for indica
 - For color blindness, reasonably high contrast is used by default and colors don't convey unique information
 - Locket uses [APCA](https://git.apcacontrast.com/documentation/APCAeasyIntro.html) for color contrast suitability
 
-Locket uses the 🛇 icon at the start of text for disabled controls, rather than reducing contrast.
+Locket supports using the 🛇 icon at the start of text for disabled controls instead of reducing contrast.
 
 __Navigation__  
 Keyboard and screen reader navigation based on semantic HTML are used by default. The following are avoided due to navigation and motor function difficulties that they create, often even when used correctly:
@@ -137,6 +144,9 @@ Locket maintains an exportable log of inputs and outputs in history, along with 
 
 __Reminders__  
 Locket can be configured to occasionally remind the user of a custom message, like to take medicine, drink water, take a break or save and exit. The message appears at the top of the next response, such as after clicking a link.
+
+__API layer__
+Locket's public API and usage of it is described in [the Cookbook's programming API section](https://github.com/ThinkAndWander/Locket/blob/main/guide/Cookbook.md#programming-api). It must be backwards compatible. Contributors can do this by reading Locket's engineVersion (see consts.ts) and using the changelog to preserve this backwards compatibility.
 
 ## Future and Roadmap
 
@@ -154,6 +164,6 @@ Readers always take precedence. Authors cannot even set themes. They can recomme
 
 Reader choices will be universal across all stories. It's going to be like a website with no established site.
 
-Some features of Locket will need rework or abandonment as they don't scale, e.g. 
+Some features of Locket will need rework or abandonment as they don't scale. (TODO: brainstorm and give examples)
 
 Other features: Enable the input control and create reader styling for it. Add version control to scripts and things that need it, and import/export to preferences. Add extensible relative URL handling to the Javascript API, and `?reset` and `?reset=theme` switches for clearing all preferences and just theme preferences, respectively. Add cookie clearing and cookie denial.

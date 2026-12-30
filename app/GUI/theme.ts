@@ -1,5 +1,5 @@
 import { allThemes, dynamicTheme, theme, themeBase, themeBasedOn } from "../core/model/model"
-import { storage, saveToLocalStorage } from "../core/persistence"
+import { saveToLocalStorage, storage } from "../core/persistence"
 import { bundleFontList, defaultZoom } from "./consts"
 
 let everInitTheme = false
@@ -348,6 +348,44 @@ export const themes: allThemes = {
                 background: transparent !important;
             }`
         ]
+    },
+    volcanic: {
+        name: "Volcanic",
+        base: themeBase.Dark,
+        control: "rgb(149, 106, 71)",
+        controlFocus: "rgb(191, 164, 97)",
+        controlText: "white",
+        focusBorder: "rgb(255, 208, 183)",
+        column: "rgb(111, 37, 37)",
+        header: "rgb(88, 9, 9)",
+        page: "rgb(46, 20, 20)",
+        pageHighlight: "rgb(90, 38, 38)",
+        text: "rgb(255, 212, 212)"
+    },
+    nature: {
+        name: "Nature",
+        base: themeBase.Dark,
+        control: "rgb(92, 149, 71)",
+        controlFocus: "rgb(108, 191, 97)",
+        controlText: "white",
+        focusBorder: "rgb(183, 196, 255)",
+        column: "rgb(99, 137, 130)",
+        header: "rgb(61, 93, 86)",
+        page: "rgb(79, 97, 94)",
+        pageHighlight: "rgb(77, 106, 118)",
+        text: "rgb(255, 255, 212)",
+        themeCSS: [
+            `#mainColumn,
+             #preferences {
+                border-width: 1px;
+                border-color: rgb(255, 255, 212);
+                border-style: none solid;
+            }`,
+            `#mainColumn button,
+             #preferences button {
+                outline: 2px solid rgb(255, 255, 212);
+            }`
+        ]
     }
 }
 
@@ -389,13 +427,13 @@ export function applyTheme(givenTheme?: theme): void {
     }
     _userCSSStyles = new CSSStyleSheet()
 
-    const userCSS = storage.display.customCSS ?? '';
+    const userCSS = storage.display.customCSS ?? ''
     if (userCSS !== '') {
         _userCSSStyles.replace(userCSS)
     }
 
-    _themeStyles = document.createElement("style");
-    document.head.appendChild(_themeStyles);
+    _themeStyles = document.createElement("style")
+    document.head.appendChild(_themeStyles)
 
     if (!everInitTheme) {
         everInitTheme = true
@@ -434,15 +472,15 @@ export function applyTheme(givenTheme?: theme): void {
 
     // Set CSS variables as part of the API available to story writers. Letting the browser manage callback state when
     // it relates to CSS is far more efficient and clean.
-    const root = document.querySelector(':root') as HTMLElement;
-    root.style.setProperty('--api-pref-zoom', `${storage.display.zoom ?? defaultZoom()}`);
-    root.style.setProperty('--api-pref-font', `${storage.display.font ?? ''}`);
-    root.style.setProperty('--api-pref-font-weight', `${storage.display.fontWeight ?? 400}`);
-    root.style.setProperty('--api-pref-spacing-paragraph', `${storage.display.paragraphMargin ?? '1rem'}`);
-    root.style.setProperty('--api-pref-spacing-word', `${storage.display.wordSpacing ?? 0}`);
-    root.style.setProperty('--api-pref-spacing-line', `${storage.display.lineHeight ?? '1rem'}`);
-    root.style.setProperty('--api-pref-spacing-letter', `${storage.display.letterSpacing ?? 0}`);
-    root.style.setProperty('--api-pref-show-disabled-status', `${storage.display.showDisabledStatus ?? false}`);
+    const root = document.querySelector(':root') as HTMLElement
+    root.style.setProperty('--api-pref-zoom', `${storage.display.zoom ?? defaultZoom()}`)
+    root.style.setProperty('--api-pref-font', `${storage.display.font ?? ''}`)
+    root.style.setProperty('--api-pref-font-weight', `${storage.display.fontWeight ?? 400}`)
+    root.style.setProperty('--api-pref-spacing-paragraph', `${storage.display.paragraphMargin ?? '1rem'}`)
+    root.style.setProperty('--api-pref-spacing-word', `${storage.display.wordSpacing ?? 0}`)
+    root.style.setProperty('--api-pref-spacing-line', `${storage.display.lineHeight ?? '1rem'}`)
+    root.style.setProperty('--api-pref-spacing-letter', `${storage.display.letterSpacing ?? 0}`)
+    root.style.setProperty('--api-pref-show-disabled-status', `${storage.display.showDisabledStatus ?? false}`)
 
     // Resolves the paragraph starting style.
     const pStyle = storage.display.paragraphMarking === 'None' ? undefined : storage.display.paragraphMarking
@@ -672,6 +710,13 @@ export function applyTheme(givenTheme?: theme): void {
     }
     document.adoptedStyleSheets.push(_userCSSStyles);
 }
+
+/** Part of script authoring API. Returns the active theme object. This is useful for authors who want to use these
+ * colors. */
+export const getTheme = () => resolveTheme(
+    window.matchMedia("(prefers-contrast: more)").matches,
+    window.matchMedia("(prefers-contrast: less)").matches,
+    storage.theme === '' ? undefined : storage.theme)
 
 /** Uses the given name, else local storage, else browser settings, to resolve and return a theme object. */
 function resolveTheme(hiContrast: boolean, loContrast: boolean, name?: keyof allThemes): theme {

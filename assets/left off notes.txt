@@ -1,0 +1,269 @@
+Have notes the reader can just type in and keep while playing
+Have accessibility buttons at the top of the game in a simple bar. And sidebar version, settable in settings
+Test if a fixed reading ruler moves on mobile devices for touch-drag. It shouldn't
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+Brown on goldenrod
+#282800 fg
+#A0A000 page
+
+Blue on yellow
+#00007D fg
+#FFFF00 page
+
+#0A0A0A fg
+Black on creme
+#FFFFE5 page
+
+Pale yellow on dull green (Ao3 theme)
+#F9F6BB fg
+#0D1D1F page
+
+Muted (Webstory theme)
+#23295C fg
+#BDBDBB page, button text
+
+Slate (Webstory theme)
+#9798BD fg
+#303736 button highlight
+#272E2D page, button text
+CFCFCF text
+
+Thought (Webstory theme Light)
+#EBEBEB page
+#E4E4E4 column
+#5F609E button
+
+Earth and Sky (Webstory theme)
+#F0FDFF page
+#E9F6F8 column
+#8F4700 button
+
+Deep Sea (Webstory theme)
+E8A63C button
+000E21 page
+02132B column
+DCF2F1 text
+
+Midnight (Webstory theme)
+000000 page
+0B0B0B column
+D1AD7D button
+D1D1D1 text
+
+Forest Deep (Webstory theme "Dim")
+000000 page
+737270 text
+000B01 column
+784600 button
+
+Brown theme! Coffee?
+main text rgb(255, 255, 250)
+control focus rgb(245, 245, 245)
+control text black
+header rgb(109, 109, 128)
+column rgb(53, 53, 63)
+page rgb(32, 32, 32)
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+The highlight API is the best way to style start-of-sentence. We'll do this.
+
+/* CSS */
+::highlight(search)   {
+  background: yellow;
+}
+/* JS — no DOM changes */
+const range = new Range();
+range.setStart(node, startOffset);
+range.setEnd(node, endOffset);
+CSS.highlights.set(   'search', new Highlight(range));
+
+
+
+URL Params:
+- prefs=blahblah...
+  Uses the given preferences and doesn't interact with localstorage. Good for bookmarking or paranoia
+- reset=
+  Wipes localstorage including user JS/CSS
+- reset=theme
+  Resets the theme, theme filters and tint. Useful if you mess it up :)
+  
+  
+Authors should have access to an "API" for color and styling, which is friendly for accessibility overrides.
+  - just use relative styles like font-weights lighter & bolder
+  - expose theme colors
+Authors should have access to an API for javascript that has basic use without eval (reuse safe eval).
+
+
+
+
+Accessibility I haven't mentioned
+=================================
+
+- Automatic conversion of punctuation to words for screen readers
+- If text has a color, override that to be bold/italic instead
+- Control line spacing and paragraph spacing
+- Minimum click size for fork links so that phones can click
+- I still need undo/redo, an undo/redo option, and an undo/redo button with user code support
+  - Forks will have "undo" as a string to eval when undoing a fork.
+  - Make sure links are easy to tab to with optional screen reader ID after them if in-line and not at the bottom(maybe?)
+  - double space the choices https://intfiction.org/t/choice-based-authors-please-double-space-the-menu/47614
+  - auto save and manual save (preserve both). Do this also for preferences like the on-screen ruler position
+  - Q&A: what about setting auto-focus to a link that's not the first one?
+    - No, it will mess with some screen readers haphazardly, will present information in a different and surprising manner
+  - visited links should be distinguished by more than just color.
+  - consider addictions in larger form like eating, anorexia description, etc
+  - make sure links have big focus indicator + change focus indicator size as an option
+  - If links are in-line, optionally place the link at the bottom too and de-link the original
+  - show external links are external (and say so, with the title attribute(?))
+  - word count and estimation of play time based on both reading and dictation speeds
+  - Undo should go alllll the way to the start if you want, unless blocked by the game
+  - transcript in HTML, in text, in screen reader alted text. Turn-by-turn transcript -> local storage
+  - Do or don't output the name of the current fork at top
+  - a way to mark links as visited for screen readers? None. We need to handle virtual links.
+    - REDESIGN FORK LINKS TO DO VIRTUAL LINKING WITH URL.
+  - force both a "restart" and "back" link if a fork has nothing. Unless disabled.
+  - both Author preference and Reader preference, which overrides.
+
+I need to include automatic marking of visited forks
+
+@layer stack should be:
+ - base
+ - author
+ - reader
+ 
+@page for printing, although "@media print" is going to be superior. Has size: landscape and similar
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+This is a text adventure and VN called Locket
+
+When you were twelve, your aunt said she would see the kind of person you became at 24, and that she'd like to see how you've grown. You forgot those words until recently, and you've started thinking about it. You'd like to make her proud.
+
+OPTIONS -> MODE: Simple (default) or Variable. After first full playthrough, it asks if you want to switch to variable mode, which has more randomization and stat fiddling. This is always available as an option anyway.
+
+OPTIONS -> SCORING: Whether to even track a score at all. On by default, but it's not a constant reminder, it's just something to see.
+
+STARTING ASPECT - FIGHT FLEE OR FREEZE. This influences energy post-costs in conflicts.
+Address it: fight response in fight-flee-freeze model
+Let it go: flee response in fight-flee-freeze model
+Wait and see: freeze response in fight-flee-freeze model
+
+TRAITS - MALADIES, NEUTRAL, AND BENEFICIAL
+
+SKILLS
+
+Elderly care
+Food prep
+
+Traits are in a tug-of-war based on hidden points. Some traits are easier to achieve based on other traits, that add to the final computation of this score.
+
+Self-aware: easier to develop other "self-" traits. Granted from 5 self-aware points
+Self-love: easier to develop "self-sufficient" and "autonomous" traits
+Self-sufficient: raises 
+Autonomous: you can live independently excluding hardships
+
+Sex-favorable or Asexual spectrum: +1 towards "self-aware"
+Romance-favorable or Aromantic spectrum: +1 towards "self-aware"
+Good memory: Some 
+
+PERSONALITY STATS
+Autonomy: ability to 
+Energy: your daily spoons to devote towards things (yes even if neurotypical)
+
+POSITIVE ASPECTS
+Autonomous:
+
+Personality stats are hidden stats that get permanent changes over time. These are used to influence what options are available to you. The options that aren't are :
+
+
+The goal is to make yourself happy. You start by picking from several option sets. These determine "aspects", or core ideas and coping strategies. You do this in 3 stages, 
+
+
+It's straightforward with no weird synergies because it should be guessable to reduce friction to remain cozy.
+
+The goal is to make as many people happy as possible, for a high score.
+You have these stats:
+- HAPPINESS
+    temporary from acute/anticipated positive events
+    permanent from major positive events
+- SADNESS
+    temporary from acute/anticipated negative events + 
+    
+    
+    afflictions
+    permanent from 
+
+Your stats:
+- JOY from acute or anticipated positive events
+- WORRY from acute or anticipated negative events and 
+- SADNESS from disorders/afflictions and recent negative events
+- REGRETS from major negative events
+- CHERISHES from major positive events
+- UNEASE from 
+
+Your abilities:
+- 
+
+
+Scenario, Charm, Trinket, Resolution, Result. Minigames. Maximizing friendships with people. An achievement-based system.
+
+QUIRKS
+- bubbly demeanor
+    kinship is higher during interactions with empathetic characters + higher with like-demeanor
+- calm demeanor
+    kinship is higher during interactions with low-energy characters + higher with like-demeanor
+- warm demeanor
+    kinship during interactions is slightly higher + higher with like-demeanor
+- likes sarcastic humor
+    affects the diction of player choices, makes sarcastic options cost less energy
+- in burnout
+    a temporary quirk that raises energy costs to do activities that aren't liked
+- exclamatory ticks
+    affects the 
+
+Complexes:
+- righteousness
+
+INTERACTIVITY:
+- Natural growth: your identities, traits and skills can evolve naturally (default on)
+- 
+
+- Discovery mode: your identities can evolve, and new ones develop on their own
+
+- Preemptive pronouns: characters gender you correctly even if they haven't met you
+- Characters don't know your pronouns
+- Telling characters your pronouns
+
+Letting characters know your pronouns as a direct option in the game?
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+I need to world model, do a day cycle, and plot and characters.
+Season cycle
+
+DAY CYCLE
+---------
+
+WAKE_UP_TIME is by default 8:00 AM
+
+{wake up at WAKE_UP_TIME}
+{stuff missed while asleep}
+{staying up events}
+
+Ticks are 30 minutes long.
+Each tick, check schedule to see events expiring and times ending. Run callbacks.
+
+Available:
+- Job
+- Reach out
+
+Events are registered by:
+- Location
+- Time
+- Associated characters
+
+So I need to world model.
+I also need to develop a plot and characters!

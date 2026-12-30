@@ -1,8 +1,7 @@
 export const engineVersion = {
-    /** A major version to mark arbitrary ideas of what counts as important. */
-    major: 1,
-
-    /** A change number that increments for each public engine update. It doesn't reset to 0. */
+    /** Part of script authoring API.
+     * This increments for each release, regardless of size. Important releases are marked in changelog, etc. rather
+     * than by arbitrarily marking major/minor, which avoids a lot of issues with semantic versioning. */
     change: 0
 } as const
 
@@ -368,7 +367,8 @@ export const tintBlends = [
     ['Screen', 'screen'],
     ['Soft Light', 'soft-light']]
 
-/** These words change in proportion to an associated plurality, in this case plurality of the pronoun.
+/** Part of script authoring API.
+ * These words change in proportion to an associated plurality, in this case plurality of the pronoun.
  * 
  * Sample sentences for each index:  
  * she is   | she was   | she has   | she'd  | she's   | she has | she wants  
@@ -387,7 +387,9 @@ export const subjectMatch = {
     selfPlural: ['are', 'were', 'have', "'d", "'re", "'ve", ''],
   }
   
-/** Common known pronouns and pronoun-agreeing words others may use to refer to a headmate.
+/** Part of script authoring API.
+ * 
+ * Common known pronouns and pronoun-agreeing words others may use to refer to a headmate.
  * Reference: https://lgbtqia.wiki/wiki/Neopronouns
  * 
  * TODO: A lot of these will probably not get pronounced correctly by screen reader. */
@@ -422,7 +424,8 @@ export const pronouns = {
     fae: ['fae', 'faer', 'faer', 'faers', 'faerself'], // based on she, themed after the Fae with a nonbinary undertone. Year 2013
 } satisfies { [key: string]: [string, string, string, string, string] }
 
-/** Common known pronouns and pronoun-agreeing words a headmate may use to refer to theirself. */
+/** Part of script authoring API.
+ * Common known pronouns and pronoun-agreeing words a headmate may use to refer to theirself. */
 export const selfPronouns = {
     appendForNames: ['', '', "'s", '', "'s"], // e.g. Jane -> Jane's, for possessive words.
     singular: ['I', 'me', 'my', 'myself', 'mine'],
@@ -436,3 +439,7 @@ export function defaultZoom(): number {
         : window.matchMedia("(min-width: 20rem)").matches ? 1
         : 0.8
 }
+
+export const localStorageKey = 'LocketGame' // the only place this app stores anything
+export const funcPrefix = '\uF751' // de/serialize functions in JSON
+export const symPrefix = '\uF752' // de/serialize symbols in JSON
