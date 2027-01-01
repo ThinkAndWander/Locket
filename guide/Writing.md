@@ -185,6 +185,8 @@ Here are the taggable trigger warnings:
 **Player choices**  
 Choices presented to the player should be satisfying and feel like the player, since they're a character insert. Try not to write choices with the exact same side effects. It's ok to be linear sometimes, but don't box a player into a certain way of speech or action. Offer outs to return from long sequences, or from possibly uncomfortable situations.
 
+There are no hard limits for length, but it helps to constrain to 300 or fewer words per page of text, using "next page" and "previous page" buttons to navigate split-up pages.
+
 **Learning about people**  
 Memories track things like whether the player knows a person's name(s) and plurality. Sometimes if there are cues, such as a strong system switch or behaviors created around that status by the culture experiencing it, the player can be given an option to ask. Never should it be assumed or prescribed, and be careful to avoid harmful stereotypes.
 

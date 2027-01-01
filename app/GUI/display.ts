@@ -5,6 +5,7 @@ import { applyDisplayPreferences, initPreferencesPage, togglePreferences } from 
 import { getFronters } from "../core/model/system"
 import { injectPronouns } from "../core/model/placeholders"
 import { game } from "../core/model/model"
+import { history } from "../core/model/history"
 
 let _out: HTMLElement // Output region.
 let _in: HTMLTextAreaElement // Input textbox.
@@ -30,7 +31,7 @@ function _onInputKey(kbEvent: KeyboardEvent): void {
 }
 
 /** Initializes the display elements for the game. */
-export function initDisplay(): void {
+export function initDisplay(game: game): void {
     if (_everInitDisplay) { return }
     _everInitDisplay = true
 
@@ -43,7 +44,7 @@ export function initDisplay(): void {
     _readingRulerBelow = document.getElementById('readRulerBelow') as HTMLDivElement
     _mainColumn = document.getElementById('mainColumn') as HTMLDivElement
 
-    _initHeaderBar()
+    _initHeaderBar(game)
     initPreferencesPage()
 
     hideInput() // Hide by default.
@@ -53,11 +54,23 @@ export function initDisplay(): void {
 }
 
 /** Sets up all buttons on the header. */
-function _initHeaderBar(): void {
+function _initHeaderBar(game: game): void {
     const headerSettings = document.getElementById('headerSettings') as HTMLButtonElement
     headerSettings.addEventListener('click', () => {
         _adjustReadRuler() // Before toggle prefs so it can get hidden.
         togglePreferences()
+    })
+
+    const headerUndo = document.getElementById('headerUndo') as HTMLButtonElement
+    headerUndo.addEventListener('click', () => {
+        history.undo(game)
+        headerUndo.disabled = (history.index !== 0)
+    })
+
+    const headerRedo = document.getElementById('headerRedo') as HTMLButtonElement
+    headerRedo.addEventListener('click', () => {
+        history.redo(game)
+        headerRedo.disabled = (history.index === history.stack.length - 1)
     })
 }
 

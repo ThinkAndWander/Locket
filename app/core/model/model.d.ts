@@ -363,7 +363,7 @@ export type game = {
 
     /** The [seed, index] for the seeded randomizer. On load, numbers are exhausted from the seed until it returns to
      * the same spot as before, so that they will be deterministic between game loads unless set from an async
-     * callback or Math.random is used instead of the engine's seeded randomizer. */
+     * callback or if Math.random is used instead of the engine's seeded randomizer. */
     randomState: [number, number]
 
     /** The story branching state of data. */
@@ -391,8 +391,6 @@ export type game = {
             globalAfterLoad:  ((isUndo: boolean) => {})[]
         }
     }
-
-    undo: NonNullable<storageData['snapshot']>[]
 
     /** A log of unexpected warnings and errors produced by the game parser or elsewhere. */
     log: log[]

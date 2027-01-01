@@ -298,11 +298,11 @@ c.tutorialPool = game.story.forks.filter(fork => api.getTags(fork).includes('tut
 
 The first memory of your aunt is a haze of brightly-colored events in an uncertain sea.
 
-You met her when you were young, maybe seven. She was a stranger standing next to another lady at a booth outside of a mall. You can't remember the sign, the place, or really most things except the clouds, and who. It looked like it was going to rain, but it never did. There was a smell associated, a light sort of herb like diluted ginger. Your mom told you to go on ahead, talk to them and get to know your aunt.
+You met her when you were young, maybe seven. She was a stranger standing next to another lady at a booth outside of a mall. You can't remember the sign, the place, or really most things except the clouds, and who. It looked like it was going to rain, but it never did. There was a smell associated, a warm sort of herb like diluted ginger. Your mom told you to go on ahead, talk to them and get to know your aunt.
 
 Her and the lady nearby stood by a booth there, with all kinds of trinkets (you want to say they were stickers, figurines and beadwork, but every time you think about it, it feels more like you're making it up than remembering it).
 
-“It's nice to meet you, dear” she intoned. Her hair was brown like her scarf, a colorful weave of muted greens and ruddy tones. “My name is Maria. What's yours?”
+“It's nice to meet you, dear” she intoned. Her scarf was brown like her hair, woven in a gingham pattern of muted greens and ruddy tones. “My name is Maria. What's yours?”
 
 <button data-fork="IntroName">
 

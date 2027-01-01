@@ -4,6 +4,9 @@ This guide is for writers interested in adding programming bits to their game! I
 
 ## FAQ
 
+### How do I debug?
+Write `debugger;`, open `index_debug.html` and then use your browser's developer tools, usually with F12. It should automatically pause there so you can step through and look at everything in your script.
+
 ### How do I set variables?
 You need code, which you can type in backticks like `` `this` `` or like
 ````
@@ -127,6 +130,8 @@ To ensure that extensions of Javascript (or user CSS!) can reliably reference th
 - `page`: The center portion which contains all but the gutters
 - `headerBar`: Contains the header
 - `headerSettings`: The button that activates Preferences page
+- `headerUndo`: Reloads the previous fork, if any
+- `headerRedo`: Reloads the next fork that was last undone, if any
 - `mainColumn`: The reading column and input textbox
 - `outputArea`: Contents of the reading column
 - `inputArea`: The input textbox element

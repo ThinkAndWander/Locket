@@ -47,13 +47,12 @@ export function init(): void {
         },
         randomState: [randomSeed, 0],
         log: [],
-        codecontext: {},
-        undo: []
+        codecontext: {}
     }
 
     loadFromLocalStorage(game)
     initParsing(game)
-    initDisplay()
+    initDisplay(game)
 
     // Pre-parses the main story into its forks and sets the active fork.
     game.story.forks = separateIntoForks(game, mainStory)

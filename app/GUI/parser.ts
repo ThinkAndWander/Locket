@@ -592,7 +592,6 @@ export function snapshotApply(game: game, snapshot: typeof storage['snapshot']):
 }
 //#endregion
 
-
 /** Loads all persisted preferences, filling in defaults.
  * 
  * NOTE: this is mentioned by persistence.ts, and that message should update if this function moves.
