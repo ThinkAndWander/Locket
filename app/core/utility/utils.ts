@@ -73,7 +73,7 @@ export let randomSeed = (Math.random() * 2**32) >>> 0
 export let random = getRandom(randomSeed)
 
 /** Mutates the globally exposed random state to become the new seed, exhausting the first {index} numbers. */
-export function fixRandomState(seed: number, index: number) {
+export function resetRandomState(seed: number, index: number) {
     random = getRandom(seed)
     for (let i = 0; i < index; i++) {
         random()

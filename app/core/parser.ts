@@ -8,7 +8,7 @@ import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, h
 import { characters } from '../story/characters'
 import { engineVersion, pronouns, selfPronouns, subjectMatch } from './consts'
 import { newHeadmate } from './model/system'
-import { fixRandomState, getRandom, pick, pickRemove, random, randomSeed, shuffle } from './utility/utils'
+import { getRandom, pick, pickRemove, random, randomSeed, resetRandomState, shuffle } from './utility/utils'
 import { saveToLocalStorage, storage } from './persistence'
 import { getTheme } from '../GUI/theme'
 
@@ -513,7 +513,7 @@ function _createAltedText(show: string, speak: string): HTMLSpanElement[] {
 }
 
 /** Part of script authoring API.
- * Returns all tags associated to a fork. Part of author API. */
+ * Returns all tags associated to a fork. */
 function _getTags(fork: fork): string[] {
     const allTags: string[] = []
     fork.descriptors
@@ -551,7 +551,7 @@ export function snapshotApply(game: game, snapshot: typeof storage['snapshot']):
         return
     }
 
-    fixRandomState(...game.randomState)
+    resetRandomState(...game.randomState)
 
     game.hourTotal = snapshot.hourTotal
     game.randomState = snapshot.randomState

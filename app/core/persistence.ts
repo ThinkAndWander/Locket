@@ -1,8 +1,7 @@
 import type { game, storageData } from "./model/model"
-import * as flatted from "./utility/flatted"
 import type { evalCodeBlock, scriptAPI, snapshotApply } from "./parser"
+import * as flatted from "./utility/flatted"
 import { Immutable } from "./utility/utils"
-
 
 // Use only one storage key to avoid ever creating fragments from coding mistakes.
 const _localStorageKey = 'LocketGame'
@@ -11,8 +10,8 @@ let _savingTimerId: number | undefined
 const _funcPrefix = '\uF751' // de/serialize functions in JSON
 const _symPrefix = '\uF752' // de/serialize symbols in JSON
 
-/** This is called in main.ts, filling in defaults and is safe to use immediately. Do not reassign. Anything depending
- * on value changes here should coordinate with a function so they can receive updates. */
+/** This is set up by main.ts, and is safe to use immediately. Do not reassign. Changes do not save automatically; call
+ * saveToLocalStorage for that. */
 export let storage: storageData
 
 /** Changes the storage to the given arbitrary data, with defaults filled in. */
@@ -110,7 +109,7 @@ export const history = {
     /** This is the current place in the history array (faster than changing the array). */
     index: 0,
 
-    /** Called after undo is performed */
+    /** Called after undo is performed. */
     onUndo: [] as ( () => void )[],
 
     /** Called after redo is performed. */
@@ -121,9 +120,7 @@ export const history = {
 
         history.index--
         snapshotApplyFunc(game, history.stack[history.index] as storageData['snapshot'])
-        for (const callback of history.onUndo) {
-            callback()
-        }
+        history.onUndo.forEach(f => f())
 
         // TODO: finish, both this and redo and push.
     },
@@ -132,9 +129,7 @@ export const history = {
 
         history.index++
         snapshotApplyFunc(game, history.stack[history.index] as storageData['snapshot'])
-        for (const callback of history.onRedo) {
-            callback()
-        }
+        history.onRedo.forEach(f => f())
     },
     push: function(game: game) {
         history.stack.splice(history.index) // clear redo history
