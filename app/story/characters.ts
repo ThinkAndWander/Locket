@@ -1,6 +1,6 @@
 import { newHeadmate } from "../core/model/system"
-import { system, headmate, character } from "../core/model/model"
-import { pronouns } from '../GUI/consts'
+import type { system, headmate, character } from "../core/model/model"
+import { pronouns } from '../core/consts'
 
 let _autoID = 0
 

@@ -1,17 +1,16 @@
 /** The story is written directly in a superset of Markdown; see the readme. */
 
 import * as marked from 'marked'
-import { getName, injectPronouns, listNames } from '../core/model/placeholders'
-import { getFronters } from '../core/model/system'
-import { outputHTML, output } from './display'
-import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, headmate, linkDescriptorName, linkDescriptors, storageData, triggerWarning } from '../core/model/model'
+import { getName, injectPronouns, listNames } from './model/placeholders'
+import { getFronters } from './model/system'
+import { outputHTML, output } from '../GUI/display'
+import { character, fork, forkDescriptorName, forkDescriptors, forkLink, game, headmate, linkDescriptorName, linkDescriptors, triggerWarning } from './model/model'
 import { characters } from '../story/characters'
-import { engineVersion, pronouns, selfPronouns, subjectMatch, funcPrefix, symPrefix, localStorageKey } from './consts'
-import { newHeadmate } from '../core/model/system'
-import { fixRandomState, getRandom, pick, pickRemove, random, randomSeed, shuffle } from '../core/utils'
-import { saveToLocalStorage, fillDefaults, setStorage, storage } from '../core/persistence'
-import { getTheme } from './theme'
-import * as flatted from '../core/model/flatted'
+import { engineVersion, pronouns, selfPronouns, subjectMatch } from './consts'
+import { newHeadmate } from './model/system'
+import { fixRandomState, getRandom, pick, pickRemove, random, randomSeed, shuffle } from './utility/utils'
+import { saveToLocalStorage, storage } from './persistence'
+import { getTheme } from '../GUI/theme'
 
 /** Fork name: string start, @ symbol, any whitespace, 1+ words and any remaining words or whitespace. */
 const _untrimmed_fork_name = /(?<=^@)\s*\w+(\w| )*/gum
@@ -23,7 +22,7 @@ let _everInitParsing = false
 
 /** An alphabetical API available to scripting authors. Don't change key names. References are injected as needed, and
  * this should be instantiated only once. This object needs to be deterministic since it's deserialized separately. */
-const scriptAPI = (game: game) => ({
+export const scriptAPI = (game: game) => ({
     getName: getName,
     getNames: listNames,
     getRandom: getRandom,
@@ -78,7 +77,7 @@ export function initParsing(game: game) {
                         // minification would break user expectations on top of that.
                         let result = (token.type === 'codespan' && !(token.text as string).includes('='))
                             ? Function("game", "characters", "c", "api", `return eval(${token.text})`)(game, characters, game.codecontext, apiObject)
-                            : _evalCodeBlock(token.text, game, apiObject)
+                            : evalCodeBlock(token.text, game, apiObject)
                         
                         if (typeof result === 'boolean' ||
                             typeof result === 'number' ||
@@ -399,6 +398,7 @@ function _parseText(game: game, text: string) {
 }
 //#endregion
 
+//#region Utility parsing functions
 /** Part of script authoring API.
  * Loads a fork by setting the game's current fork and options, parsing the fork contents, and sending them to display. */
 export function jumpToFork(game: game, fork: fork, calledByUndo?: boolean) {
@@ -522,27 +522,13 @@ function _getTags(fork: fork): string[] {
     return allTags
 }
 
-//#region eval and saving. The rest of saving is in history.ts, and binds in with persistence.ts for permanent storing.
-function _evalCodeBlock(funcText: string, game: game, scriptApi: ReturnType<typeof scriptAPI>) {
+/** Unsafely evals a block of code using the user script API. */
+export function evalCodeBlock(funcText: string, game: game, scriptApi: ReturnType<typeof scriptAPI>) {
     return Function("game", "characters", "c", "api", funcText)(game, characters, game.codecontext, scriptApi)
 }
+//#endregion
 
-/** Deserializes any object from JSON, restoring circular refs and unsafely restoring functions from their source code. */
-export function deserialize(strJson: string, game: game): object|Array<any> {
-    return flatted.parse(strJson, (_: any, value: any) => {
-        if (typeof value === "string") {
-            if (value.startsWith(funcPrefix)) {
-                return _evalCodeBlock(value.slice(1), game, scriptAPI(game))
-            }
-            if (value.startsWith(symPrefix)) {
-                return (value.length > 1) ? Symbol.for(value.slice(1)) : Symbol()
-            }
-        }
-
-        return value
-    })
-}
-
+//#region Deserializing, snapshots, and loading local storage
 /** Creates a copy of savable game data, used before any fork loads and by the undo system. */
 export function snapshot(game: game): typeof storage['snapshot'] {
     const newSnapshot: typeof storage['snapshot'] = {
@@ -558,7 +544,7 @@ export function snapshot(game: game): typeof storage['snapshot'] {
     return newSnapshot
 }
 
-/** Loads a copy of savable game data. This is called in start.ts and by the undo system. */
+/** Loads a copy of savable game data. This is called in main.ts and by the undo system. */
 export function snapshotApply(game: game, snapshot: typeof storage['snapshot']): void {
     if (!snapshot) {
         game.log.push({ type: "warn", text: 'snapshotApply() was called, but the snapshot was null or undefined.' })
@@ -591,15 +577,3 @@ export function snapshotApply(game: game, snapshot: typeof storage['snapshot']):
     }
 }
 //#endregion
-
-/** Loads all persisted preferences, filling in defaults.
- * 
- * NOTE: this is mentioned by persistence.ts, and that message should update if this function moves.
- * It belongs in persistence.ts, but is located here due to a tight dependency on deserialize, which itself
- * pulls on a web of functions from this file. Several fixes were attempted; this is the best scenario. */
-export function loadFromLocalStorage(game: game): void {
-  const json = localStorage.getItem(localStorageKey)
-
-  try { setStorage(fillDefaults(deserialize(json ?? '{}', game) as Partial<storageData>)) }
-  catch { setStorage(fillDefaults({})) }
-}

@@ -1,7 +1,7 @@
-import { allThemes, readFocusRuler } from "../core/model/model"
+import type { allThemes, readFocusRuler } from "../core/model/model"
 import { saveToLocalStorage, storage } from "../core/persistence"
-import { boldLevels, bundleFontList, columnWidths, defaultZoom, knownFontNames, letterSpacings, lineSpacings, paragraphBorders, paragraphMargins, paragraphMarkings, readFocusBehaviorHighlight, readFocusBehaviorRuler, readFocusRulerWhen, readFocusSizeHighlight, readFocusSizeRuler, readingFocuses, tintBlends, wordSpacings } from "./consts"
-import { SuggestedInput } from "./SuggestedInput"
+import { boldLevels, bundleFontList, columnWidths, defaultZoom, knownFontNames, letterSpacings, lineSpacings, paragraphBorders, paragraphMargins, paragraphMarkings, readFocusBehaviorHighlight, readFocusBehaviorRuler, readFocusRulerWhen, readFocusSizeHighlight, readFocusSizeRuler, readingFocuses, tintBlends, wordSpacings } from "../core/consts"
+import { SuggestedInput } from "./components/SuggestedInput"
 import { applyTheme, resolveCSSFilter, themes } from "./theme"
 
 /** Sets up the preferences page. */

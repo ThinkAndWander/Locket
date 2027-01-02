@@ -1,6 +1,4 @@
-import { game } from "./model/model"
-import * as flatted from "./model/flatted"
-import { funcPrefix, symPrefix } from "../GUI/consts"
+import type { game } from "../model/model"
 
 /** Capitalizes after sentences for basic grammar (. ? !), to correct placeholders. */
 export function capitalize(str: string) {
@@ -89,16 +87,3 @@ export type Immutable<T> =
     T extends Function ? T :
     T extends object ? DeepReadonlyObject<T> :
     T
-
-/** Serializes an object to JSON string, handling circular refs, functions and Symbols. */
-export function serialize(obj: object): string {
-    return flatted.stringify(obj, (_: any, value: any) => {
-        if (typeof value === "function") {
-            return funcPrefix + value.toString()
-        }
-        if (typeof value === "symbol" && typeof value.description === "string") {
-            return symPrefix + value.description
-        }
-        return value
-    }, undefined)
-}

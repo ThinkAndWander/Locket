@@ -1,13 +1,13 @@
 import { allThemes, dynamicTheme, theme, themeBase, themeBasedOn } from "../core/model/model"
 import { saveToLocalStorage, storage } from "../core/persistence"
-import { bundleFontList, defaultZoom } from "./consts"
+import { bundleFontList, defaultZoom } from "../core/consts"
 
 let everInitTheme = false
 let _themeStyles: HTMLStyleElement | undefined // Reference held to a dynamic stylesheet.
 let _userCSSStyles: CSSStyleSheet | undefined // Separate from main styles so failure won't break the whole page.
 
 /** Base64 encodes the svgs on the fly. */
-function encode64(asUrl: boolean, str: string): string {
+function _encode64(asUrl: boolean, str: string): string {
     return asUrl
         ? `url('data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(str)))}')`
         : `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(str)))}`
@@ -15,9 +15,9 @@ function encode64(asUrl: boolean, str: string): string {
 
 /** Textures used on pages. */
 const patterns = {
-    dots: (space: string, accent: string) => encode64(true, `<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="${space}" height="${space}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" style="" fill="${accent}"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`),
-    stripes: (accent: string) => encode64(true, `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><defs><pattern id="p" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2l4 -4M0 44L44 0M42 46l4 -4" stroke="${accent}" stroke-width="2" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`),
-    grid: (accent: string) => encode64(true, `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><defs><pattern id="p" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="${accent}" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`)
+    dots: (space: string, accent: string) => _encode64(true, `<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="${space}" height="${space}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" style="" fill="${accent}"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`),
+    stripes: (accent: string) => _encode64(true, `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><defs><pattern id="p" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2l4 -4M0 44L44 0M42 46l4 -4" stroke="${accent}" stroke-width="2" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`),
+    grid: (accent: string) => _encode64(true, `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><defs><pattern id="p" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="${accent}" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`)
 }
 
 /** Whether a theme is light on dark, or dark on light. Presented in this order in the UI. */
@@ -458,7 +458,7 @@ export function applyTheme(givenTheme?: theme): void {
 
     const hiContrast = window.matchMedia("(prefers-contrast: more)").matches
     const loContrast = window.matchMedia("(prefers-contrast: less)").matches
-    let css = givenTheme ?? resolveTheme(hiContrast, loContrast)
+    let css = givenTheme ?? _resolveTheme(hiContrast, loContrast)
 
     // Resolves saved font name as a bundled font name, even space-free, or total write-in. Found entries have a 2nd
     // entry for optional style overrides.
@@ -713,13 +713,13 @@ export function applyTheme(givenTheme?: theme): void {
 
 /** Part of script authoring API. Returns the active theme object. This is useful for authors who want to use these
  * colors. */
-export const getTheme = () => resolveTheme(
+export const getTheme = () => _resolveTheme(
     window.matchMedia("(prefers-contrast: more)").matches,
     window.matchMedia("(prefers-contrast: less)").matches,
     storage.theme === '' ? undefined : storage.theme)
 
 /** Uses the given name, else local storage, else browser settings, to resolve and return a theme object. */
-function resolveTheme(hiContrast: boolean, loContrast: boolean, name?: keyof allThemes): theme {
+function _resolveTheme(hiContrast: boolean, loContrast: boolean, name?: keyof allThemes): theme {
     const wantsDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches
 
     let css: theme

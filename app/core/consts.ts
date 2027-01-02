@@ -439,7 +439,3 @@ export function defaultZoom(): number {
         : window.matchMedia("(min-width: 20rem)").matches ? 1
         : 0.8
 }
-
-export const localStorageKey = 'LocketGame' // the only place this app stores anything
-export const funcPrefix = '\uF751' // de/serialize functions in JSON
-export const symPrefix = '\uF752' // de/serialize symbols in JSON

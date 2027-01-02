@@ -1,6 +1,6 @@
 import { attribute, headmate, frontingPresenceType, stat, system, game } from "./model"
-import { pronouns } from '../../GUI/consts'
-import { random } from "../utils"
+import { pronouns } from '../consts'
+import { random } from "../utility/utils"
 
 /** Returns the number of fronting headmates (anonymous and known), and the count of known headmates. */
 export function getFronters(character: system): { headmates: headmate[], knownCount: number } {

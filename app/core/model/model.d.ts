@@ -1,4 +1,4 @@
-import { paragraphBorders, paragraphMarkings, readFocusBehaviorHighlight, readFocusBehaviorRuler, readFocusRulerWhen, readingFocuses } from "../../GUI/consts"
+import { paragraphBorders, paragraphMarkings, readFocusBehaviorHighlight, readFocusBehaviorRuler, readFocusRulerWhen, readingFocuses } from "../consts"
 import { pronounSet } from "./placeholders"
 
 //#region headmate variables
@@ -372,6 +372,10 @@ export type game = {
         links: forkLink[]
         forks: fork[]
         callbacks: {
+            /** After any fork loads. This is the global version that doesn't get cleared and runs for all forks. It
+             * runs before non-global after-load logic. */
+            globalAfterLoad:  ((isUndo: boolean) => {})[]
+
             /** After the fork finishes loading. Not after rendering; use requestAnimationFrame for that. Use this when
              * reading elements of this fork in the DOM is preferential. TODO: make this the default. */
             afterLoad: ((isUndo: boolean) => {})[]
@@ -383,12 +387,12 @@ export type game = {
             /** After the user saves changes to their preferences. Use this to update derived logic. TODO: implement. */
             afterPreferenceChanged:  ((isUndo: boolean) => {})[]
 
+            /** After a script or the user explicitly undoes or redoes a history action. When isUndo is false, it fires
+             * for redo. */
+            afterUndoRedo: ((isUndo: boolean) => {})[]
+
             /** Before the user saves. Use this to manage story state as needed. TODO: implement. */
             beforeSave: ((isUndo: boolean, manual?: boolean) => {})[]
-
-            /** After any fork loads. This is the global version that doesn't get cleared and runs for all forks. It
-             * runs before non-global after-load logic. */
-            globalAfterLoad:  ((isUndo: boolean) => {})[]
         }
     }
 
@@ -667,7 +671,8 @@ export type displayPreferences = {
     customJS?: string
 
     /** Whether to run JS and HTML from the story (default on). Reasoning is, it's essential for many stories and as
-     * good for trust as any website, especially given the global privacy abuse history of websites. */
+     * good for trust as any website, especially given the global privacy abuse history of websites.
+     * TODO: implement.*/
     executeCodeAndHtml?: boolean
 
     /** The reading font family. It first resolves to a known bundled font name, since some apply additional styles,

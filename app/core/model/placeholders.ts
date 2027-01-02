@@ -1,5 +1,5 @@
-import { pronouns, selfPronouns, subjectMatch } from '../../GUI/consts'
-import { headmate } from './model'
+import { pronouns, selfPronouns, subjectMatch } from '../consts'
+import type { headmate } from './model'
 
 export type pronounSet = keyof typeof pronouns
 export type selfPronounSet = keyof typeof selfPronouns

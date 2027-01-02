@@ -1,11 +1,11 @@
 import { marked } from "marked"
-import { storage } from "../core/persistence"
-import { defaultZoom } from "./consts"
+import { storage, history } from "../core/persistence"
+import { defaultZoom } from "../core/consts"
 import { applyDisplayPreferences, initPreferencesPage, togglePreferences } from "./preferencesPage"
 import { getFronters } from "../core/model/system"
 import { injectPronouns } from "../core/model/placeholders"
-import { game } from "../core/model/model"
-import { history } from "../core/model/history"
+import type { game } from "../core/model/model"
+import type { snapshotApply } from "../core/parser"
 
 let _out: HTMLElement // Output region.
 let _in: HTMLTextAreaElement // Input textbox.
@@ -31,7 +31,8 @@ function _onInputKey(kbEvent: KeyboardEvent): void {
 }
 
 /** Initializes the display elements for the game. */
-export function initDisplay(game: game): void {
+export function initDisplay(game: game, snapshotApplyFunc: typeof snapshotApply): void
+{
     if (_everInitDisplay) { return }
     _everInitDisplay = true
 
@@ -44,7 +45,7 @@ export function initDisplay(game: game): void {
     _readingRulerBelow = document.getElementById('readRulerBelow') as HTMLDivElement
     _mainColumn = document.getElementById('mainColumn') as HTMLDivElement
 
-    _initHeaderBar(game)
+    _initHeaderBar(game, snapshotApplyFunc)
     initPreferencesPage()
 
     hideInput() // Hide by default.
@@ -54,7 +55,8 @@ export function initDisplay(game: game): void {
 }
 
 /** Sets up all buttons on the header. */
-function _initHeaderBar(game: game): void {
+function _initHeaderBar(game: game, snapshotApplyFunc: typeof snapshotApply): void
+{
     const headerSettings = document.getElementById('headerSettings') as HTMLButtonElement
     headerSettings.addEventListener('click', () => {
         _adjustReadRuler() // Before toggle prefs so it can get hidden.
@@ -63,13 +65,13 @@ function _initHeaderBar(game: game): void {
 
     const headerUndo = document.getElementById('headerUndo') as HTMLButtonElement
     headerUndo.addEventListener('click', () => {
-        history.undo(game)
+        history.undo(game, snapshotApplyFunc)
         headerUndo.disabled = (history.index !== 0)
     })
 
     const headerRedo = document.getElementById('headerRedo') as HTMLButtonElement
     headerRedo.addEventListener('click', () => {
-        history.redo(game)
+        history.redo(game, snapshotApplyFunc)
         headerRedo.disabled = (history.index === history.stack.length - 1)
     })
 }
